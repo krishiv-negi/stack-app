@@ -148,6 +148,9 @@ body.locked #lock{display:grid}body.locked .wrap,body.locked .dock{display:none}
  <div class="me">
   <button class="btn" id="expB">Export backup</button>
   <button class="btn" id="impB">Import backup</button>
+  <button class="btn pri" id="syncB">Sync to Google Sheets</button>
+  <button class="btn" id="pullB">Restore from Google Sheets</button>
+  <button class="btn" id="syncC">Sync settings</button>
   <button class="btn pri" id="inst" hidden>Install STACK on this device</button>
   <button class="btn dng" id="out">Log out</button>
   <input type="file" id="impF" accept="application/json" hidden></div>
@@ -298,6 +301,22 @@ let dip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('i
  $('mf').href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'STACK Savings',short_name:'STACK',start_url:'.',display:'standalone',background_color:'#ffe14d',theme_color:'#ffe14d',icons:[{src:svg,sizes:'any',type:'image/svg+xml',purpose:'any'}]}))})();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
+
+// ---- Google Sheets sync (manual) ----
+const SK=()=>'stack-sync:'+K;
+const scfg=()=>{try{return JSON.parse(localStorage.getItem(SK()))||{}}catch{return{}}};
+function gcfg(force){let c=scfg();if(force||!c.url||!c.token){let u=prompt('Paste your Apps Script Web App URL',c.url||'');if(!u)return null;let t=prompt('Enter your secret token',c.token||'');if(!t)return null;c={url:u.trim(),token:t.trim()};localStorage.setItem(SK(),JSON.stringify(c))}return c}
+$('syncC').onclick=()=>{if(gcfg(true))toast('Sync settings saved')};
+$('syncB').onclick=async()=>{let c=gcfg();if(!c)return;if(!navigator.onLine){toast('You are offline');return}toast('Syncing...');
+ try{let r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:c.token,data:S})});let j=await r.json();if(j.error)throw j.error;
+  S.meta.lastSync=Date.now();S.meta.lastBackup=Date.now();localStorage.setItem(K,JSON.stringify(S));render();toast('Saved to Google Sheets')}
+ catch(e){toast('Sync failed. Check URL, token and internet')}};
+$('pullB').onclick=async()=>{let c=gcfg();if(!c)return;if(!navigator.onLine){toast('You are offline');return}toast('Fetching...');
+ try{let r=await fetch(c.url+(c.url.includes('?')?'&':'?')+'token='+encodeURIComponent(c.token));let o=await r.json();if(o.error)throw o.error;
+  if(!Array.isArray(o.challenges)||!Array.isArray(o.transactions))throw 0;
+  if(!confirm(`Replace current data with the Sheet copy (${o.challenges.length} challenges, ${o.transactions.length} moves)?`))return;
+  o.meta=o.meta||{};S=o;persist();toast('Restored from Google Sheets')}
+ catch(e){toast('Restore failed. Check settings or sync first')}};
 // ---- login (device-local lock; data stays in this phone's localStorage) ----
 const AK='stack-accounts',accs=()=>{try{return JSON.parse(localStorage.getItem(AK))||{}}catch{return{}}};
 async function hash(p,salt){const d=salt+':'+p;if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(d));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let x=5381;for(const c of d)x=(x*33^c.charCodeAt(0))>>>0;return'f'+x}
