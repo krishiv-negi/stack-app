@@ -1,0 +1,15 @@
+{
+  "name": "STACK Savings",
+  "short_name": "STACK",
+  "id": "./saving.html",
+  "start_url": "./saving.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffe14d",
+  "theme_color": "#ffe14d",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

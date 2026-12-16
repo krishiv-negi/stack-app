@@ -8,7 +8,11 @@
 <title>STACK · Savings challenges</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="manifest" id="mf">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="STACK">
 <style>
 :root{--ink:#1a1530;--y:#ffe14d;--p:#ff4f9a;--b:#3d5afe;--m:#2ee6a6;--o:#ff8a3d;--v:#9b6bff;--paper:#fffdf5;--mut:#5d5873;--bad:#d6195f;--good:#08865d;--sh:4px 4px 0 var(--ink);--e:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -297,8 +301,6 @@ $('impB').onclick=()=>$('impF').click();
 $('impF').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let o=JSON.parse(await f.text());if(!Array.isArray(o.challenges)||!Array.isArray(o.transactions))throw 0;o.transactions.forEach(t=>{if(t.claimedAmount){t.claims=[t.claimedAmount];delete t.claimedAmount}t.claims=t.claims||[]});if(!confirm(`Replace current data with this backup (${o.challenges.length} challenges, ${o.transactions.length} moves)?`))return;o.meta=o.meta||{};S=o;persist();toast('Backup restored')}catch{toast('That file is not a STACK backup')}e.target.value=''};
 // PWA
 let dip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('inst').hidden=false});$('inst').onclick=async()=>{dip.prompt();await dip.userChoice;$('inst').hidden=true};
-(()=>{let svg="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#ff4f9a"/><text x="48" y="68" font-size="58" font-weight="900" text-anchor="middle" fill="#1a1530" font-family="sans-serif">S</text></svg>');
- $('mf').href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'STACK Savings',short_name:'STACK',start_url:'.',display:'standalone',background_color:'#ffe14d',theme_color:'#ffe14d',icons:[{src:svg,sizes:'any',type:'image/svg+xml',purpose:'any'}]}))})();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 
