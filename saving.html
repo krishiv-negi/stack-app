@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffe14d">
+<meta name="description" content="STACK: one savings pot, many challenges. Offline-first and private.">
+<title>STACK · Savings challenges</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="STACK">
+<style>
+:root{--ink:#1a1530;--y:#ffe14d;--p:#ff4f9a;--b:#3d5afe;--m:#2ee6a6;--o:#ff8a3d;--v:#9b6bff;--paper:#fffdf5;--mut:#5d5873;--bad:#d6195f;--good:#08865d;--sh:4px 4px 0 var(--ink);--e:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100dvh;background:var(--y) radial-gradient(#1a153020 1.5px,transparent 1.8px) 0 0/18px 18px;color:var(--ink);font:500 16px/1.5 Figtree,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.big,.brand,.sv,.st b,.amt,.vt,.fab{font-family:Rubik,Figtree,system-ui,sans-serif}
+h3{margin:0 0 4px;font-size:22px;letter-spacing:-.02em;line-height:1.15}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.mut{color:var(--mut)}.in{color:var(--good)}.out{color:var(--bad)}
+.wrap{max-width:760px;margin:auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:26px;letter-spacing:-.03em}
+.brand b{background:linear-gradient(110deg,var(--ink) 40%,var(--p) 50%,var(--ink) 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3.5s linear infinite}
+@keyframes shine{to{background-position:-150% 0}}
+.mk{width:42px;height:42px;border-radius:14px;background:var(--p);border:3px solid var(--ink);box-shadow:var(--sh);display:grid;place-items:center;font:900 20px Rubik;font-style:normal;transform:rotate(-8deg)}
+.av{width:46px;height:46px;border-radius:50%;background:var(--m);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font:800 18px Rubik;padding:0}
+.mq{overflow:hidden;white-space:nowrap;background:var(--ink);color:var(--y);margin:14px -16px 0;font:800 13px Rubik;letter-spacing:.02em}
+.mq div{display:inline-block;padding:8px 0;animation:mq 30s linear infinite}@keyframes mq{to{transform:translateX(-50%)}}
+.view{display:none}.view.on{display:block;animation:rise .45s var(--e)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.vt{font-size:clamp(32px,9vw,46px);font-weight:900;letter-spacing:-.035em;line-height:1.05;margin:22px 0 6px}
+.vs{margin:0 0 16px}
+.btn{border:3px solid var(--ink);background:var(--paper);border-radius:16px;padding:11px 18px;min-height:48px;font-weight:800;box-shadow:var(--sh);transition:transform .15s var(--e),box-shadow .15s var(--e)}
+.btn:active{transform:translate(4px,4px)!important;box-shadow:0 0 0 var(--ink)}
+.btn.pri{background:var(--p)}.btn.sm{padding:6px 12px;min-height:40px;font-size:14px;border-width:2px;box-shadow:3px 3px 0 var(--ink)}.btn.dng{background:#ffd1d1}.btn.wide{width:100%}
+.g{background:var(--paper);border:3px solid var(--ink);border-radius:24px;padding:16px;box-shadow:var(--sh);position:relative}
+.sp::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),#ff4f9a2e,transparent 70%)}
+.sp:hover::after{opacity:1}
+.hero{text-align:center;padding:24px 0 6px;position:relative}
+.tag{display:inline-block;margin:0;font-weight:800;font-size:15px;min-height:1.5em;background:var(--paper);border:3px solid var(--ink);border-radius:99px;padding:3px 14px;transform:rotate(-2deg);box-shadow:var(--sh)}
+.big{font-size:clamp(60px,22vw,150px);font-weight:900;letter-spacing:-.04em;line-height:1;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:6px 6px 0 var(--ink);margin:18px 0 6px;font-variant-numeric:tabular-nums}
+.big span:first-child{color:var(--p)}
+.sh1,.sh2{position:absolute;pointer-events:none;animation:fl 5s ease-in-out infinite}
+.sh1{width:34px;height:34px;background:var(--b);border:3px solid var(--ink);border-radius:50%;left:2%;top:70px}
+.sh2{width:30px;height:30px;background:var(--m);border:3px solid var(--ink);right:3%;top:150px;transform:rotate(20deg);animation-delay:-2s}
+@keyframes fl{50%{translate:0 -12px}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.st{padding:12px;border-radius:20px}.st small{display:block;font-size:12px;font-weight:800;line-height:1.2;min-height:30px}.st b{font-size:clamp(20px,6vw,30px);letter-spacing:-.03em;font-weight:900}
+.st:nth-child(1){background:var(--b);color:#fff}.st:nth-child(2){background:var(--m)}.st:nth-child(3){background:var(--o)}
+.two{display:grid;gap:14px}.dep{background:#ffd9ec}
+label{display:block;font-size:13px;font-weight:800;margin:12px 0 5px}
+input,select{width:100%;min-height:50px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 12px;outline:none;font-size:16px;transition:box-shadow .2s}
+input:focus,select:focus{box-shadow:4px 4px 0 var(--b)}
+.amt{font-size:34px;font-weight:900;padding:8px 14px}
+.hint{min-height:24px;margin:10px 0;color:var(--b);font-size:14px;font-weight:800}
+.chk{display:flex;gap:10px;align-items:center;margin:8px 0;font-weight:700}.chk input{width:22px;min-height:22px;height:22px}
+.act{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:2px dashed #1a153044}.act:last-child{border:0}
+.act small{display:block;color:var(--mut);font-size:12px;font-weight:600}.act>b,.ar b{white-space:nowrap}.ar{display:flex;align-items:center;gap:10px}
+.emp{text-align:center;padding:22px;font-weight:800}
+.chs{display:grid;gap:16px}
+.ch{--a:var(--p);background:color-mix(in srgb,var(--a) 26%,#fff)}.ch.weekly{--a:var(--b)}.ch.fixed{--a:var(--o)}.ch.custom{--a:var(--m)}.ch.closed{--a:#999;filter:grayscale(.7)}
+.cht{display:flex;justify-content:space-between;gap:12px;align-items:center}.cht b{font-size:21px;letter-spacing:-.02em;font-family:Rubik;font-weight:800}.cht small{font-weight:800;text-transform:capitalize}
+.ring{width:80px;height:80px;flex:none;position:relative}.ring svg{width:100%;height:100%;rotate:-90deg}
+.ring circle{fill:none;stroke-width:10;stroke-linecap:round}.ring .bg{stroke:#fff}.ring .rg{stroke:var(--ink);stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1.4s var(--e)}
+.ring em{position:absolute;inset:0;display:grid;place-items:center;font:800 15px Rubik;font-style:normal}
+.sv{font-size:34px;font-weight:900;letter-spacing:-.04em;margin:10px 0 0;line-height:1.1}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:8px;max-height:176px;overflow:auto;margin:12px 0;padding:4px}
+.cell{border:2px solid var(--ink);background:#fff;border-radius:12px;min-height:44px;padding:6px 2px;font-size:13px;font-weight:800;transition:transform .2s var(--e)}
+.cell:not(:disabled):active{transform:scale(.9)}.cell.sel{background:var(--ink);color:#fff;transform:scale(1.08)}
+.cell.on{background:var(--a);text-decoration:line-through;opacity:.45}.cell:disabled{cursor:default}
+.cb{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;flex-wrap:wrap}.cs{font-weight:800;font-size:13px}
+.plan{display:grid;gap:10px;margin-top:14px}.pr{background:#fff3b0;border:3px solid var(--ink);border-radius:16px;padding:12px;animation:pop .5s var(--e) backwards}
+.pr div{display:flex;justify-content:space-between;gap:10px}.pr small{color:var(--mut);font-weight:700}
+.pb{height:12px;border-radius:9px;background:#fff;border:2px solid var(--ink);margin-top:8px;overflow:hidden}.pb i{display:block;height:100%;width:0;background:var(--p);transition:width 1s var(--e)}
+.me{display:grid;gap:10px}.me .btn{width:100%;text-align:left}
+.chip{display:inline-block;font-size:13px;font-weight:800;border:2px solid var(--ink);border-radius:99px;padding:4px 12px;background:#fff}
+.mod{position:fixed;inset:0;background:#1a1530b3;display:none;align-items:flex-end;justify-content:center;z-index:70}.mod.open{display:flex}
+.dlg{width:min(520px,100%);max-height:92dvh;overflow:auto;background:var(--paper);border:3px solid var(--ink);border-radius:28px 28px 0 0;padding:14px 18px calc(28px + env(safe-area-inset-bottom));box-shadow:0 -6px 0 var(--ink);animation:pop .45s var(--e)}
+.dlg::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--ink);margin:0 auto 14px;opacity:.3}
+@keyframes pop{from{opacity:0;transform:translateY(40px) scale(.96)}}
+.dlg p{margin:0;font-size:14px;color:var(--mut)}.x{float:right;background:none;border:0;font-size:32px;line-height:1;min-width:44px;min-height:44px;margin:-10px -10px 0 0}
+.dock{position:fixed;left:50%;translate:-50% 0;bottom:max(12px,env(safe-area-inset-bottom));width:min(430px,calc(100% - 24px));display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:6px;background:var(--paper);border:3px solid var(--ink);border-radius:28px;box-shadow:var(--sh);z-index:40}
+.dock button{background:none;border:0;border-radius:20px;min-height:54px;font:800 11px Figtree;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background .2s}
+.dock svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dock button.on{background:var(--y)}
+.dock .fab{width:60px;height:60px;min-height:60px;justify-self:center;border-radius:50%;background:var(--p);border:3px solid var(--ink);margin-top:-30px;box-shadow:var(--sh);font-size:32px;line-height:1;transition:transform .15s var(--e)}.dock .fab:active{transform:scale(.9)}
+.toast{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;translate:-50% -140px;background:var(--ink);color:#fff;border:3px solid #fff;padding:10px 18px;border-radius:99px;font-weight:800;z-index:95;transition:translate .5s var(--e);max-width:92vw;text-align:center}.toast.show{translate:-50% 0}
+#lock{display:none;position:fixed;inset:0;z-index:100;place-items:center;padding:18px;overflow:auto;background:var(--y) radial-gradient(#1a153020 1.5px,transparent 1.8px) 0 0/18px 18px}
+body.locked #lock{display:grid}body.locked .wrap,body.locked .dock{display:none}
+#lf{width:min(400px,100%);text-align:center}#lf h1{font-size:34px;margin:12px 0 2px;letter-spacing:-.03em;line-height:1.1;font-weight:900}#lf .mk{margin:auto}#lf label{text-align:left}
+.pw{position:relative}.pw button{position:absolute;right:6px;top:50%;translate:0 -50%;border:0;background:none;font-weight:800;font-size:13px;padding:10px}.pw input{padding-right:64px}
+#lerr{color:var(--bad);font-weight:800;min-height:24px;margin:8px 0}
+.b1,.b2{position:fixed;border:3px solid var(--ink);animation:fl 6s ease-in-out infinite}
+.b1{width:90px;height:90px;border-radius:50%;background:var(--p);left:8%;top:10%}.b2{width:70px;height:70px;background:var(--b);right:10%;bottom:12%;rotate:18deg;animation-delay:-3s}
+@media(min-width:760px){.wrap{padding-top:max(22px,env(safe-area-inset-top))}.two{grid-template-columns:1.2fr 1fr}.chs{grid-template-columns:repeat(2,1fr)}.mod{align-items:center;padding:16px}.dlg{border-radius:28px;box-shadow:8px 8px 0 var(--ink)}.dock{bottom:18px}.mq{margin:14px 0 0;border-radius:99px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+<canvas id="fx"></canvas>
+<div class="wrap">
+<header class="top"><div class="brand"><i class="mk">S</i><b>STACK</b></div><button class="av" id="who" data-v="me" aria-label="Account and backup"></button></header>
+<div class="mq" aria-hidden="true"><div id="mqi"></div></div>
+
+<main>
+<section class="view on" id="v-home">
+ <div class="hero"><i class="sh1"></i><i class="sh2"></i>
+  <p class="tag" id="tag"></p>
+  <div class="big" aria-live="polite"><span>₹</span><span id="potV">0</span></div>
+  <p class="mut" id="potS" style="margin:0;font-weight:700"></p></div>
+ <div class="stats">
+  <div class="g sp st"><small>Overall progress</small><b id="s1">0%</b></div>
+  <div class="g sp st"><small>Active challenges</small><b id="s2">0</b></div>
+  <div class="g sp st"><small>Slots claimed</small><b id="s3">0</b></div></div>
+ <div class="two" id="add">
+  <div class="g sp dep"><h3>Add money to the pot</h3>
+   <label for="dA">Amount (₹)</label><input class="amt" id="dA" type="number" inputmode="decimal" min="1" step="any" placeholder="900">
+   <label for="dC">Challenge</label><select id="dC"></select>
+   <label for="dN">Note (optional)</label><input id="dN" maxlength="80" placeholder="Saved from lunch">
+   <div class="hint" id="hint"></div>
+   <label class="chk"><input type="checkbox" id="auto" checked>Claim matching slots automatically</label>
+   <button class="btn pri wide" id="dB">Add to pot</button></div>
+  <div class="g sp"><h3>Recent moves</h3><div id="act"></div></div></div>
+</section>
+
+<section class="view" id="v-goals">
+ <h2 class="vt">Your challenges</h2><p class="vs">Tap slots to pick them, then claim. Each slot can be claimed once per challenge.</p>
+ <button class="btn pri wide ncb" style="margin-bottom:16px">New challenge</button>
+ <div class="chs" id="cl"></div>
+</section>
+
+<section class="view" id="v-rescue">
+ <h2 class="vt">Emergency planner</h2><p class="vs">Enter what you need. STACK suggests where to take it from, starting with archived challenges, then the ones furthest from done.</p>
+ <div class="g"><label for="eA" style="margin-top:0">Amount needed (₹)</label><input class="amt" id="eA" type="number" inputmode="decimal" min="1" step="any" placeholder="5000"><div class="mut" id="eAv" style="margin-top:8px;font-weight:700"></div><div id="ep"></div></div>
+</section>
+
+<section class="view" id="v-ledger">
+ <h2 class="vt">Ledger</h2><p class="vs">Every move, newest first. Undo removes a move and frees its slots.</p>
+ <div class="g"><div id="lb"></div><div class="emp" id="le" hidden>No moves yet. Add your first deposit.</div></div>
+ <button class="btn dng wide" id="wB" style="margin-top:16px">Record withdrawal</button>
+</section>
+
+<section class="view" id="v-me">
+ <h2 class="vt">You</h2><p class="vs">Signed in as <b id="meU"></b>. <span class="chip" id="bk"></span></p>
+ <div class="me">
+  <button class="btn" id="expB">Export backup</button>
+  <button class="btn" id="impB">Import backup</button>
+  <button class="btn pri" id="syncB">Sync to Google Sheets</button>
+  <button class="btn" id="pullB">Restore from Google Sheets</button>
+  <button class="btn" id="syncC">Sync settings</button>
+  <button class="btn pri" id="inst" hidden>Install STACK on this device</button>
+  <button class="btn dng" id="out">Log out</button>
+  <input type="file" id="impF" accept="application/json" hidden></div>
+ <p class="mut" style="text-align:center;margin-top:28px;font-size:13px">Your data stays on this device in local storage. Export a backup regularly.</p>
+</section>
+</main>
+</div>
+
+<nav class="dock" id="dock" aria-label="Main">
+<button data-v="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</button>
+<button data-v="goals"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Goals</button>
+<button class="fab" id="ld" aria-label="Add deposit">+</button>
+<button data-v="rescue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg>Rescue</button>
+<button data-v="ledger"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Ledger</button>
+</nav>
+
+<div id="lock"><i class="b1"></i><i class="b2"></i>
+<form id="lf" class="g"><i class="mk">S</i><h1 id="lt"></h1><p class="mut" id="ls" style="margin:0"></p>
+<label for="lu">Username</label><input id="lu" autocomplete="username" autocapitalize="none" required maxlength="24">
+<label for="lp">Password</label><div class="pw"><input id="lp" type="password" autocomplete="current-password" required minlength="4"><button type="button" id="pwt">Show</button></div>
+<label class="chk"><input type="checkbox" id="keep" checked>Keep me signed in on this device</label>
+<div id="lerr" role="alert"></div><button class="btn pri wide" id="lbtn"></button><button type="button" class="btn sm" id="lsw" style="margin-top:14px"></button></form></div>
+<div class="mod" id="mod"><div class="dlg"><button class="x" id="mx" aria-label="Close">×</button><div id="mc"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+let K='';const $=i=>document.getElementById(i),qa=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,HV=matchMedia('(hover:hover)').matches;
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const today=()=>new Date().toLocaleDateString('en-CA');
+const uid=()=>Math.random().toString(36).slice(2,10);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={challenges:[],transactions:[],meta:{}},SEL={};
+function load(){try{let s=JSON.parse(localStorage.getItem(K));if(s&&s.challenges)return s;
+ let o=Object.keys(accs()).length<2&&JSON.parse(localStorage.getItem('stack-savings-v1'));if(o){o.transactions.forEach(t=>{t.claims=t.claimedAmount?[t.claimedAmount]:[];delete t.claimedAmount});o.meta={};return o}}catch{}
+ return{challenges:[],transactions:[],meta:{}}}
+function persist(){try{localStorage.setItem(K,JSON.stringify(S))}catch{toast('Storage full. Export a backup now.')}render()}
+function toast(s){let t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400)}
+// ---- model ----
+const tot=()=>S.transactions.reduce((a,t)=>a+(t.type==='deposit'?t.amount:-t.amount),0);
+const depo=()=>sum(S.transactions.filter(t=>t.type==='deposit').map(t=>t.amount));
+const saved=c=>S.transactions.filter(t=>t.challengeId===c.id).reduce((a,t)=>a+(t.type==='deposit'?t.amount:-t.amount),0);
+function pool(c){let n=c.length;return c.kind==='stair'?Array.from({length:n},(_,i)=>(i+1)*c.step):c.kind==='weekly'?Array.from({length:n},(_,i)=>c.start+i*c.step):c.kind==='fixed'?Array(n).fill(c.start):(c.amounts||[])}
+function claimedList(c){let l=[];[...S.transactions].reverse().filter(t=>t.challengeId===c.id).forEach(t=>{if(t.type==='deposit')l.push(...(t.claims||[]));else(t.released||[]).forEach(r=>{let i=l.lastIndexOf(r);if(i>-1)l.splice(i,1)})});return l}
+function slots(c){let cnt={};claimedList(c).forEach(v=>cnt[v]=(cnt[v]||0)+1);return pool(c).map(v=>cnt[v]>0?(cnt[v]--,1):0)}
+const openVals=c=>{let s=slots(c);return pool(c).filter((v,i)=>!s[i])};
+function combo(open,amt){let m={};open.forEach(v=>m[v]=(m[v]||0)+1);let u=Object.keys(m).map(Number).sort((a,b)=>a-b);
+ const ok=a=>{let t={};a.forEach(v=>t[v]=(t[v]||0)+1);return a.every(v=>t[v]<=m[v])};
+ if(m[amt])return[amt];
+ for(const a of u){let b=amt-a;if(b>=a&&m[b]&&ok([a,b]))return[a,b]}
+ if(u.length<=70)for(let i=0;i<u.length;i++)for(let j=i;j<u.length;j++){let c=amt-u[i]-u[j];if(c>=u[j]&&m[c]&&ok([u[i],u[j],c]))return[u[i],u[j],c]}
+ return null}
+function withdraw(c,amount,note){let t={id:uid(),type:'withdrawal',amount,challengeId:c.id,date:today(),note,ts:Date.now(),released:[]};S.transactions.unshift(t);
+ let l=claimedList(c),sv=saved(c);while(l.length&&sum(l)>sv+1e-9)t.released.push(l.pop());return t}
+function deposit(c,amount,claims,note){S.transactions.unshift({id:uid(),type:'deposit',amount,challengeId:c.id,claims,date:today(),note,ts:Date.now()})}
+// ---- effects (count-up, scramble text, confetti, spotlight, tilt, magnet) ----
+function num(el,v,dec=0,suf=''){let f=n=>n.toLocaleString('en-IN',{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf,a=el._v||0;el._v=v;if(RM||a===v){el.textContent=f(v);return}
+ let t0=performance.now();cancelAnimationFrame(el._r);(function s(t){let p=Math.min(1,(t-t0)/900),e=1-Math.pow(1-p,4);el.textContent=f(a+(v-a)*e);if(p<1)el._r=requestAnimationFrame(s)})(t0)}
+function scramble(el,txt){if(RM){el.textContent=txt;return}let ch='▯▮01#$%&*',f=0;let id=setInterval(()=>{el.textContent=[...txt].map((c,i)=>c===' '?c:i<f/1.6?c:ch[Math.random()*ch.length|0]).join('');if(++f>txt.length*1.6+2){el.textContent=txt;clearInterval(id)}},35)}
+const fx=$('fx'),fc=fx.getContext('2d'),P=[],COL=['#ff4f9a','#3d5afe','#2ee6a6','#ff8a3d','#ffe14d','#9b6bff'];let run=0;
+function sizeFx(){fx.width=innerWidth;fx.height=innerHeight}sizeFx();addEventListener('resize',sizeFx);
+function burst(x,y,n=34){if(RM)return;for(let i=0;i<n;i++){let a=Math.random()*6.28,s=2+Math.random()*(n>12?7:3);P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(n>12?3:0),l:1,c:COL[i%6],r:i%2})}if(!run){run=1;loop()}}
+function loop(){fc.clearRect(0,0,fx.width,fx.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.18;p.vx*=.98;p.l-=.02;fc.globalAlpha=Math.max(0,p.l);fc.fillStyle=p.c;fc.strokeStyle='#1a1530';fc.lineWidth=2;if(p.r){fc.beginPath();fc.arc(p.x,p.y,5,0,6.28);fc.fill();fc.stroke()}else{fc.fillRect(p.x,p.y,9,9);fc.strokeRect(p.x,p.y,9,9)}});for(let i=P.length;i--;)if(P[i].l<=0)P.splice(i,1);if(P.length)requestAnimationFrame(loop);else{run=0;fc.clearRect(0,0,fx.width,fx.height)}}
+addEventListener('click',e=>{if(e.target.closest('.btn,.cell,.dock button'))burst(e.clientX,e.clientY,8)});
+let tl=null;
+if(HV)document.addEventListener('pointermove',e=>{let g=e.target.closest&&e.target.closest('.sp');
+ if(tl&&tl!==g){tl.style.transform='';tl=null}
+ if(g){let r=g.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;g.style.setProperty('--mx',x+'px');g.style.setProperty('--my',y+'px');
+  if(g.classList.contains('ch')&&!RM){g.style.transform=`perspective(800px) rotateX(${(.5-y/r.height)*5}deg) rotateY(${(x/r.width-.5)*5}deg)`;tl=g}}
+ qa('.mag').forEach(b=>{let r=b.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);b.style.transform=Math.hypot(dx,dy)<90&&!RM?`translate(${dx*.2}px,${dy*.3}px)`:''})});
+// ---- views ----
+function go(v){qa('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));qa('#dock [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));scrollTo(0,0)}
+qa('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('mqi').textContent='Small deposits ★ Big momentum ★ One pot ★ Many goals ★ '.repeat(8);
+// ---- modal ----
+const openM=h=>{$('mc').innerHTML=h;$('mod').classList.add('open')},closeM=()=>$('mod').classList.remove('open');
+$('mx').onclick=closeM;$('mod').onclick=e=>{if(e.target===$('mod'))closeM()};addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+function newChallenge(){openM(`<h3>New challenge</h3><p>Deposit in any order. Each slot is claimed once.</p><form id="cf">
+<label>Name</label><input name="name" required maxlength="40" placeholder="90-day staircase">
+<label>Type</label><select name="kind"><option value="stair">Daily staircase: amount rises each slot</option><option value="weekly">Weekly escalator: start + step each week</option><option value="fixed">Fixed: same amount every slot</option><option value="custom">Custom: your own list</option></select>
+<label>Slots</label><input name="slots" type="number" inputmode="numeric" min="1" max="365" value="90">
+<label>Start amount (₹)</label><input name="start" type="number" inputmode="decimal" min="1" value="10">
+<div id="stf"><label>Increase per slot (₹)</label><input name="step" type="number" inputmode="decimal" min="0" value="10"></div>
+<div id="cuf" hidden><label>Amounts, comma separated (₹)</label><input name="amounts" placeholder="10, 20, 50, 100"></div>
+<p id="pv" style="margin:12px 0;color:var(--b);font-weight:800"></p><label>Start date</label><input name="startDate" type="date" value="${today()}">
+<button class="btn pri wide" style="margin-top:16px">Create challenge</button></form>`);
+ const f=$('cf'),arr=()=>{let d=new FormData(f),k=d.get('kind'),n=+d.get('slots')||1,s=+d.get('start')||0,st=+d.get('step')||0;
+  return k==='stair'?Array.from({length:n},(_,i)=>(i+1)*st):k==='weekly'?Array.from({length:n},(_,i)=>s+i*st):k==='fixed'?Array(n).fill(s):String(d.get('amounts')).split(',').map(x=>Math.round(+x.trim())).filter(x=>x>0)};
+ const pv=()=>{let k=f.kind.value;$('stf').hidden=k==='custom'||k==='fixed';$('cuf').hidden=k!=='custom';let a=arr();$('pv').textContent=`${a.length} slots · target ${money(sum(a))}`};
+ f.oninput=f.onchange=pv;pv();
+ f.onsubmit=e=>{e.preventDefault();let d=new FormData(f),k=d.get('kind'),a=arr();if(!a.length||a.some(v=>!(v>0))){toast('Every slot needs an amount above ₹0');return}
+  S.challenges.unshift({id:uid(),name:d.get('name').trim(),kind:k,length:a.length,start:+d.get('start'),step:+d.get('step'),amounts:k==='custom'?a:[],startDate:d.get('startDate'),status:'active'});persist();closeM();go('goals');toast('Challenge created')}}
+function withdrawM(){if(!S.challenges.length){toast('Create a challenge first');return}
+ openM(`<h3>Record withdrawal</h3><p>Updates your tracker only. Move real money yourself.</p><form id="wf"><label>Amount (₹)</label><input name="a" type="number" inputmode="decimal" step="any" min="1" required><label>Take from</label><select name="c">${S.challenges.map(c=>`<option value="${c.id}">${esc(c.name)} · ${money(saved(c))}</option>`).join('')}</select><label>Reason</label><input name="n" maxlength="80" placeholder="Medical bill"><button class="btn pri wide" style="margin-top:16px">Record withdrawal</button></form>`);
+ $('wf').onsubmit=e=>{e.preventDefault();let d=new FormData(e.target),c=S.challenges.find(x=>x.id===d.get('c')),a=+d.get('a');if(a>saved(c)){toast(`That challenge only holds ${money(saved(c))}`);return}
+  let t=withdraw(c,a,d.get('n')||'Withdrawal');persist();closeM();toast(t.released.length?`Withdrawn · ${t.released.length} slots reset`:'Withdrawal recorded')}}
+// ---- actions ----
+const sel=()=>S.challenges.find(c=>c.id===$('dC').value);
+function hint(){let c=sel(),a=Math.round(+$('dA').value*100)/100,h=$('hint');if(!c||!(a>0)){h.textContent='Enter an amount to see which slots it can claim.';return}
+ let r=combo(openVals(c),a);h.textContent=r?(r.length===1?`Matches slot ${money(r[0])}`:`Claims ${r.length} slots: ${r.map(money).join(' + ')}`):'No exact slot match. Saved as a flexible deposit.'}
+function addDep(){let c=sel(),a=Math.round(+$('dA').value*100)/100;if(!(a>0)){toast('Enter a valid amount');return}if(!c){toast('Create a challenge first');return}
+ let r=$('auto').checked?combo(openVals(c),a):null;deposit(c,a,r||[],$('dN').value.trim());$('dA').value='';$('dN').value='';
+ let b=$('dB').getBoundingClientRect();burst(b.left+b.width/2,b.top);persist();hint();toast(r?`${money(a)} saved · ${r.length} slot${r.length>1?'s':''} claimed`:`${money(a)} saved`)}
+function claimSel(id,btn){let c=S.challenges.find(x=>x.id===id),idx=[...(SEL[id]||[])],p=pool(c);if(!idx.length)return;let v=idx.map(i=>p[i]);
+ let r=btn.getBoundingClientRect();burst(r.left+r.width/2,r.top);deposit(c,sum(v),v,'Slots '+v.map(money).join(', '));SEL[id]=new Set();persist();toast(`${money(sum(v))} claimed`)}
+function closeCh(id){let c=S.challenges.find(x=>x.id===id);if(confirm(`Archive "${c.name}"? Its ${money(saved(c))} stays in the pot and becomes the first suggestion in the emergency planner.`)){c.status='closed';persist()}}
+function undo(id){let t=S.transactions.find(x=>x.id===id);if(t&&confirm(`Remove this ${t.type} of ${money(t.amount)}? Its slots will be freed.`)){S.transactions=S.transactions.filter(x=>x.id!==id);persist();toast('Move removed')}}
+// ---- emergency ----
+function plan(){let need=Math.round(+$('eA').value*100)/100,out=$('ep'),pot=tot();$('eAv').textContent='In the pot: '+money(pot);
+ if(!(need>0)){out.innerHTML='';return}
+ if(need>pot){out.innerHTML=`<p class="out" style="font-weight:800">That is ${money(need-pot)} more than the pot holds.</p>`;return}
+ let cs=S.challenges.map(c=>{let tg=sum(pool(c)),sv=Math.max(0,saved(c));return{c,sv,pg:tg?sv/tg:1,cl:c.status==='closed'}}).filter(x=>x.sv>0).sort((a,b)=>b.cl-a.cl||a.pg-b.pg);
+ let left=need,p=[];for(const x of cs){if(left<=0)break;let t=Math.min(left,x.sv);p.push({...x,t});left-=t}
+ out.innerHTML=`<div class="plan">${p.map((x,i)=>`<div class="pr" style="animation-delay:${i*90}ms"><div><b>${esc(x.c.name)}</b><b class="out">−${money(x.t)}</b></div><small>${x.cl?'Archived':Math.round(x.pg*100)+'% complete'} · holds ${money(x.sv)}</small><div class="pb"><i data-w="${x.t/x.sv*100}"></i></div></div>`).join('')}</div><button class="btn pri wide" id="conf" style="margin-top:16px">Confirm this withdrawal</button>`;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>qa('.pb i',out).forEach(i=>i.style.width=i.dataset.w+'%')));
+ $('conf').onclick=()=>{if(need>tot()){toast('Pot changed. Review the plan again.');return}let n=0;p.forEach(x=>n+=withdraw(x.c,x.t,'Emergency withdrawal').released.length);$('eA').value='';persist();plan();toast(`Recorded${n?` · ${n} slots reset`:''}`)}}
+// ---- render ----
+function render(){let pot=tot(),dep=depo(),act=S.challenges.filter(c=>c.status==='active'),tg=sum(act.map(c=>sum(pool(c)))),sv=sum(act.map(c=>Math.max(0,saved(c)))),cl=sum(act.map(c=>slots(c).filter(Boolean).length)),ts=sum(act.map(c=>pool(c).length));
+ num($('potV'),pot,pot%1?2:0);$('potS').textContent=`${money(dep)} in · ${money(dep-pot)} out · ${S.transactions.length} moves`;
+ num($('s1'),tg?Math.min(100,sv/tg*100):0,0,'%');num($('s2'),act.length);$('s3').textContent=`${cl}/${ts}`;
+ let dc=$('dC'),pv=dc.value;dc.innerHTML=act.length?act.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(''):'<option value="">Create a challenge first</option>';if(act.some(c=>c.id===pv))dc.value=pv;
+ $('cl').innerHTML=S.challenges.length?S.challenges.map(c=>{let p=pool(c),tg=sum(p),sv=saved(c),pc=tg?Math.max(0,Math.min(100,sv/tg*100)):0,st=slots(c),n=st.filter(Boolean).length,cd=c.status==='closed';
+  return`<article class="g sp ch ${cd?'closed':c.kind}" data-id="${c.id}"><div class="cht"><div><b>${esc(c.name)}</b><br><small>${cd?'Archived':c.kind} · ${n}/${p.length} slots</small></div><div class="ring"><svg viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="36"/><circle class="rg" cx="42" cy="42" r="36" pathLength="100" data-p="${100-pc}"/></svg><em>${Math.round(pc)}%</em></div></div>
+  <div class="sv">${money(sv)}</div><small class="mut" style="font-weight:700">of ${money(tg)}</small>
+  <div class="cells">${p.map((v,i)=>`<button class="cell ${st[i]?'on':''} ${SEL[c.id]?.has(i)?'sel':''}" data-i="${i}" ${st[i]||cd?'disabled':''}>${v}</button>`).join('')}</div>
+  <div class="cb"><span class="mut cs"></span>${cd?`<button class="btn sm" data-a="open">Reopen</button>`:`<span><button class="btn sm pri cbtn" data-a="claim" hidden>Claim</button> <button class="btn sm" data-a="close">Archive</button></span>`}</div></article>`}).join(''):'<div class="g emp">No challenges yet. Create your first one.</div>';
+ requestAnimationFrame(()=>requestAnimationFrame(()=>qa('.rg').forEach(r=>r.style.strokeDashoffset=r.dataset.p)));qa('.ch').forEach(upBar);
+ let tx=S.transactions;$('lb').innerHTML=tx.slice(0,100).map(t=>{let c=S.challenges.find(x=>x.id===t.challengeId),i=t.type==='deposit';return`<div class="act"><div><b>${i?'Deposit':'Withdrawal'}</b> · ${esc(c?.name||'Deleted')}<small>${esc(t.date)} · ${esc(t.note||(t.claims?.length?'Slot '+t.claims.map(money).join(', '):'Flexible'))}</small></div><div class="ar"><b class="${i?'in':'out'}">${i?'+':'−'}${money(t.amount)}</b><button class="btn sm" data-u="${t.id}">Undo</button></div></div>`}).join('');$('le').hidden=tx.length>0;
+ $('act').innerHTML=tx.slice(0,5).map(t=>{let c=S.challenges.find(x=>x.id===t.challengeId),i=t.type==='deposit';return`<div class="act"><div>${i?'Money in':'Money out'}<small>${esc(c?.name||'')} · ${esc(t.date)}</small></div><b class="${i?'in':'out'}">${i?'+':'−'}${money(t.amount)}</b></div>`}).join('')||'<div class="emp">Your moves show up here.</div>';
+ let b=S.meta.lastBackup,d=b?Math.floor((Date.now()-b)/864e5):null;$('bk').textContent=b?(d?`Backed up ${d}d ago`:'Backed up today'):'No backup yet';$('bk').style.color=b&&d<7?'':'var(--bad)';
+ hint();plan()}
+function upBar(card){let id=card.dataset.id,s=SEL[id]||new Set(),c=S.challenges.find(x=>x.id===id),p=pool(c),v=[...s].map(i=>p[i]);card.querySelector('.cs').textContent=s.size?`${s.size} selected · ${money(sum(v))}`:'';let b=card.querySelector('.cbtn');if(b){b.hidden=!s.size;b.textContent='Claim '+money(sum(v))}}
+$('cl').addEventListener('click',e=>{let card=e.target.closest('.ch');if(!card)return;let id=card.dataset.id,cell=e.target.closest('.cell'),a=e.target.closest('[data-a]')?.dataset.a;
+ if(cell){let i=+cell.dataset.i,s=SEL[id]=SEL[id]||new Set();s.has(i)?s.delete(i):s.add(i);cell.classList.toggle('sel');upBar(card)}
+ else if(a==='claim')claimSel(id,e.target);else if(a==='close')closeCh(id);else if(a==='open'){S.challenges.find(c=>c.id===id).status='active';persist()}});
+$('lb').addEventListener('click',e=>{let u=e.target.dataset.u;if(u)undo(u)});
+// ---- wiring ----
+qa('.ncb').forEach(b=>b.onclick=newChallenge);
+$('ld').onclick=()=>{go('home');setTimeout(()=>{$('add').scrollIntoView({behavior:'smooth',block:'center'});$('dA').focus({preventScroll:true})},60)};
+$('dB').onclick=addDep;$('dA').oninput=$('dC').onchange=hint;$('dA').onkeydown=e=>{if(e.key==='Enter')addDep()};$('eA').oninput=plan;$('wB').onclick=withdrawM;
+$('expB').onclick=()=>{S.meta.lastBackup=Date.now();localStorage.setItem(K,JSON.stringify(S));let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='stack-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);render();toast('Backup exported')};
+$('impB').onclick=()=>$('impF').click();
+$('impF').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let o=JSON.parse(await f.text());if(!Array.isArray(o.challenges)||!Array.isArray(o.transactions))throw 0;o.transactions.forEach(t=>{if(t.claimedAmount){t.claims=[t.claimedAmount];delete t.claimedAmount}t.claims=t.claims||[]});if(!confirm(`Replace current data with this backup (${o.challenges.length} challenges, ${o.transactions.length} moves)?`))return;o.meta=o.meta||{};S=o;persist();toast('Backup restored')}catch{toast('That file is not a STACK backup')}e.target.value=''};
+// PWA
+let dip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('inst').hidden=false});$('inst').onclick=async()=>{dip.prompt();await dip.userChoice;$('inst').hidden=true};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+
+// ---- Google Sheets sync (manual) ----
+const SK=()=>'stack-sync:'+K;
+const scfg=()=>{try{return JSON.parse(localStorage.getItem(SK()))||{}}catch{return{}}};
+function gcfg(force){let c=scfg();if(force||!c.url||!c.token){let u=prompt('Paste your Apps Script Web App URL',c.url||'');if(!u)return null;let t=prompt('Enter your secret token',c.token||'');if(!t)return null;c={url:u.trim(),token:t.trim()};localStorage.setItem(SK(),JSON.stringify(c))}return c}
+$('syncC').onclick=()=>{if(gcfg(true))toast('Sync settings saved')};
+$('syncB').onclick=async()=>{let c=gcfg();if(!c)return;if(!navigator.onLine){toast('You are offline');return}toast('Syncing...');
+ try{let r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:c.token,data:S})});let j=await r.json();if(j.error)throw j.error;
+  S.meta.lastSync=Date.now();S.meta.lastBackup=Date.now();localStorage.setItem(K,JSON.stringify(S));render();toast('Saved to Google Sheets')}
+ catch(e){toast('Sync failed. Check URL, token and internet')}};
+$('pullB').onclick=async()=>{let c=gcfg();if(!c)return;if(!navigator.onLine){toast('You are offline');return}toast('Fetching...');
+ try{let r=await fetch(c.url+(c.url.includes('?')?'&':'?')+'token='+encodeURIComponent(c.token));let o=await r.json();if(o.error)throw o.error;
+  if(!Array.isArray(o.challenges)||!Array.isArray(o.transactions))throw 0;
+  if(!confirm(`Replace current data with the Sheet copy (${o.challenges.length} challenges, ${o.transactions.length} moves)?`))return;
+  o.meta=o.meta||{};S=o;persist();toast('Restored from Google Sheets')}
+ catch(e){toast('Restore failed. Check settings or sync first')}};
+// ---- login (device-local lock; data stays in this phone's localStorage) ----
+const AK='stack-accounts',accs=()=>{try{return JSON.parse(localStorage.getItem(AK))||{}}catch{return{}}};
+async function hash(p,salt){const d=salt+':'+p;if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(d));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let x=5381;for(const c of d)x=(x*33^c.charCodeAt(0))>>>0;return'f'+x}
+let mode='up';
+function setMode(m){mode=m;let up=m==='up';$('lt').textContent=up?'Create your account':'Welcome back';$('ls').textContent=up?'Pick a username and password. They only unlock the data on this device.':'Log in to see your stack.';$('lbtn').textContent=up?'Create account':'Log in';$('lsw').textContent=up?'I already have an account':'New here? Create account';$('lerr').textContent='';$('lp').autocomplete=up?'new-password':'current-password'}
+$('lsw').onclick=()=>setMode(mode==='up'?'in':'up');
+$('pwt').onclick=()=>{let h=$('lp').type==='password';$('lp').type=h?'text':'password';$('pwt').textContent=h?'Hide':'Show'};
+$('lf').onsubmit=async e=>{e.preventDefault();let u=$('lu').value.trim().toLowerCase(),p=$('lp').value,A=accs(),err=m=>$('lerr').textContent=m,keep=$('keep').checked;
+ if(!/^[a-z0-9_.-]{3,24}$/.test(u))return err('Username: 3–24 letters, numbers, . _ -');
+ if(mode==='up'){if(A[u])return err('That username is taken. Log in instead.');if(p.length<4)return err('Use at least 4 characters for the password.');
+  let first=!Object.keys(A).length,salt=uid();A[u]={salt,hash:await hash(p,salt)};localStorage.setItem(AK,JSON.stringify(A));
+  let old=localStorage.getItem('stack-savings-v2');if(first&&old)localStorage.setItem('stack-v2:'+u,old);enter(u,keep)}
+ else{let a=A[u];if(!a||a.hash!==await hash(p,a.salt))return err('Wrong username or password.');enter(u,keep)}};
+function enter(u,keep){K='stack-v2:'+u;localStorage.removeItem('stack-user');sessionStorage.removeItem('stack-user');(keep?localStorage:sessionStorage).setItem('stack-user',u);S=load();SEL={};$('lp').value='';$('who').textContent=u[0].toUpperCase();$('meU').textContent=u;document.body.classList.remove('locked');go('home');render();scramble($('tag'),'Small deposits. Big momentum.');navigator.storage?.persist?.()}
+$('out').onclick=()=>{localStorage.removeItem('stack-user');sessionStorage.removeItem('stack-user');K='';S={challenges:[],transactions:[],meta:{}};document.body.classList.add('locked');setMode(Object.keys(accs()).length?'in':'up')};
+(()=>{let k=localStorage.getItem('stack-user'),u=k||sessionStorage.getItem('stack-user');if(u&&accs()[u])enter(u,!!k);else setMode(Object.keys(accs()).length?'in':'up')})();
+</script>
+</body>
+</html>
